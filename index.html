@@ -475,7 +475,7 @@
       position:relative;
       z-index:1;
       margin-top:0;
-      font-size:10.5px;
+      font-size:var(--hex-font,10.5px);
       font-weight:700;
       color:var(--blue);
       line-height:1.15;
@@ -899,7 +899,7 @@
       .visitor-panel{top:56px;left:12px;width:calc(100vw - 24px)}
 
       .hex-icon{font-size:20px}
-      .hex-label{font-size:9.5px}
+      .hex-label{font-size:var(--hex-font,9.5px)}
     }
   </style>
 </head>
@@ -1122,7 +1122,16 @@
   }
 
   function computeHexWidth(containerEl, perRow){
-    const available = containerEl.clientWidth || 300;
+    // Ukur lebar ruang yang tersedia, BUKAN lebar grid lama (yang sudah diset sebelumnya).
+    // Dulu setiap resize (mis. aplikasi dibuka lagi setelah lama) membuat hexagon makin kecil.
+    containerEl.style.width = "";
+    const parent = containerEl.parentElement;
+    let available = containerEl.clientWidth;
+    if (parent && parent.clientWidth) {
+      const cs = getComputedStyle(parent);
+      available = parent.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    }
+    available = available || 300;
     const w = available / (perRow + 0.5);
     return Math.max(58, Math.min(112, Math.floor(w)));
   }
@@ -1147,6 +1156,8 @@
 
     containerEl.style.width = totalWidth + "px";
     containerEl.style.height = totalHeight + "px";
+    // ukuran tulisan ikut ukuran hexagon supaya tidak keluar dari bentuknya
+    containerEl.style.setProperty("--hex-font", Math.max(8.5, Math.min(11, hexW * 0.1)).toFixed(1) + "px");
 
     containerEl.innerHTML = rows.map((row, r) => row.map((item, c) => {
       const x = c * colStep + (hasOffsetRow && r % 2 === 1 ? offsetX : 0);
