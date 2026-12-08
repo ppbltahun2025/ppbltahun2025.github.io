@@ -1466,12 +1466,7 @@
     }
   });
 
-  document.addEventListener("click", () => {
-    if (bgMusic.paused) {
-      if (!bgMusic.getAttribute("src")) bgMusic.setAttribute("src", (currentSegment || HOME).audio);
-      bgMusic.play().then(showPlayingUI).catch(() => {});
-    }
-  }, { once: true });
+  // Musik TIDAK diputar otomatis: hanya saat tombol play diklik.
 
   // ================== PENGHITUNG PENGUNJUNG — HARIAN & BULANAN (Supabase) ==================
   // SQL setup (jalankan sekali di Supabase -> SQL Editor):
