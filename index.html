@@ -1102,6 +1102,7 @@
     }, 180);
   }
 
+  let musicByUser = false, userPausedMusic = false;
   function switchAudio(newSrc){
     const wasPlaying = !bgMusic.paused;
     if (bgMusic.getAttribute("src") !== newSrc){
@@ -1393,6 +1394,8 @@
       document.documentElement.classList.remove("home-mode");
       document.querySelector(".view-wrap").style.transform = "none";
       setHero(seg.hero);
+      // musik yang menyala otomatis dari halaman utama tidak dibawa ke menu
+      if (!musicByUser && !bgMusic.paused) { bgMusic.pause(); showPausedUI(); }
       switchAudio(seg.audio);
       rememberPage(seg.id);
 
@@ -1458,15 +1461,23 @@
   musicBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     if (bgMusic.paused) {
+      musicByUser = true; userPausedMusic = false;
       if (!bgMusic.getAttribute("src")) bgMusic.setAttribute("src", (currentSegment || HOME).audio);
       bgMusic.play().then(showPlayingUI).catch(showPausedUI);
     } else {
+      musicByUser = false; userPausedMusic = true;
       bgMusic.pause();
       showPausedUI();
     }
   });
 
-  // Musik TIDAK diputar otomatis: hanya saat tombol play diklik.
+  // Halaman utama: musik otomatis diputar saat halaman diklik.
+  // Halaman menu (SIMBG, PPBL, Store): musik hanya diputar lewat tombol play.
+  document.addEventListener("click", () => {
+    if (currentSegment || !bgMusic.paused || userPausedMusic) return;
+    bgMusic.setAttribute("src", HOME.audio);
+    bgMusic.play().then(showPlayingUI).catch(() => {});
+  });
 
   // ================== PENGHITUNG PENGUNJUNG — HARIAN & BULANAN (Supabase) ==================
   // SQL setup (jalankan sekali di Supabase -> SQL Editor):
